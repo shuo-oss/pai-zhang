@@ -360,14 +360,15 @@
         '<div class="card-list">' +
           '<button class="row-btn" data-act="export-csv">' + ic('download', 19) + '<span class="rb-main">导出账单 CSV</span><span class="val">Excel 可打开 ' + ic('right', 16) + '</span></button>' +
           '<button class="row-btn" data-act="export-json">' + ic('download', 19) + '<span class="rb-main">备份全部数据</span><span class="val">JSON ' + ic('right', 16) + '</span></button>' +
-          '<label class="row-btn" for="import-input">' + ic('upload', 19) + '<span class="rb-main">从备份恢复</span><span class="val">' + ic('right', 16) + '</span></label>' +
+          '<label class="row-btn file-tap">' + ic('upload', 19) + '<span class="rb-main">从备份恢复</span><span class="val">' + ic('right', 16) + '</span>' +
+            '<input type="file" class="file-over" data-pick="json" accept=".json,application/json" aria-label="选择备份文件"></label>' +
           '<button class="row-btn" data-act="seed-demo">' + ic('spark', 19) + '<span class="rb-main">载入示例数据</span><span class="val">' + ic('right', 16) + '</span></button>' +
         '</div>' +
       '</section>' +
       '<section class="group">' +
         '<h2 class="group-title">关于</h2>' +
         '<div class="about-card">' +
-          '<div class="about-brand"><span class="seal">账</span><div><b>拍账</b><span>v1.0 · 截图记账</span></div></div>' +
+          '<div class="about-brand"><span class="seal">账</span><div><b>拍账</b><span>v1.1 · 截图记账</span></div></div>' +
           '<p>付完款截个图，打开拍账上传，金额、商户、分类就自动填好了。你只需要看一眼、点一下确认。</p>' +
           '<ul class="about-list">' +
             '<li>' + ic('shield', 15) + '<span>所有账目只保存在这台设备的浏览器里，不上传、不注册</span></li>' +
@@ -375,6 +376,7 @@
             '<li>' + ic('download', 15) + '<span>建议定期「备份全部数据」，换手机也不丢</span></li>' +
           '</ul>' +
           '<button class="btn ghost block" data-act="install">' + ic('down', 16) + ' 安装到桌面，像 App 一样使用</button>' +
+          '<p class="env-line">离线包 v5 · ' + esc(envLabel()) + '</p>' +
         '</div>' +
         '<button class="danger-link" data-act="clear-all">清空全部数据</button>' +
         '<p class="foot-note">拍账 · 截个图，记一笔</p>' +
@@ -442,14 +444,17 @@
   function scanIdleHtml() {
     var s = ui.scan;
     return '<div class="scan-idle">' +
-      '<label class="dropzone" for="file-input" id="dropzone" tabindex="0" aria-label="选择支付截图">' +
+      '<label class="dropzone" id="dropzone" tabindex="0" aria-label="选择支付截图">' +
+        '<input type="file" class="file-over" data-pick="image" accept="image/*" multiple aria-label="选择支付截图">' +
         '<div class="dz-art" aria-hidden="true"><div class="dz-sheet"><span class="dz-yen">¥</span><i></i><i></i><i></i></div><div class="dz-ring"></div></div>' +
         '<b>选择或拖入支付截图</b>' +
         '<span>微信 / 支付宝账单详情 · 账单列表 · 银行短信<br>支持一次多选，识别后逐笔核对</span>' +
       '</label>' +
       '<div class="scan-actions">' +
-        '<label class="btn primary" for="file-input">' + ic('image', 18) + ' 从相册选择</label>' +
-        '<label class="btn ghost" for="camera-input">' + ic('camera', 18) + ' 拍照</label>' +
+        '<label class="btn primary file-tap">' + ic('image', 18) + ' 从相册选择' +
+          '<input type="file" class="file-over" data-pick="image" accept="image/*" multiple aria-label="从相册选择截图"></label>' +
+        '<label class="btn ghost file-tap">' + ic('camera', 18) + ' 拍照' +
+          '<input type="file" class="file-over" data-pick="image" accept="image/*" capture="environment" aria-label="拍照"></label>' +
       '</div>' +
       '<button class="sample-link" data-act="use-sample">' + ic('spark', 16) + ' 没有现成截图？用示例截图体验 ' + ic('right', 14) + '</button>' +
       (s.pasteOpen ? '<div class="paste-box"><textarea id="paste-area" placeholder="长按粘贴账单文字，例如：&#10;美团外卖&#10;-32.50&#10;支付时间 2026年12月20日 12:25">' + esc(s.pasteText) + '</textarea>' +
@@ -555,7 +560,8 @@
     var sub = ds.length ? '金额、分类都可以直接改，确认后入账' : '换一张更清晰的截图，或改用粘贴文字';
     var html = '<div class="scan-review">' +
       '<div class="review-top"><div><div class="review-title">' + (ds.length ? '识别到 ' + ds.length + ' 笔，请核对' : '没能识别出账目') + '</div><div class="review-sub">' + sub + '</div></div>' +
-      '<label class="btn ghost sm" for="file-input">' + ic('plus', 15) + ' 继续添加</label></div>';
+      '<label class="btn ghost sm file-tap">' + ic('plus', 15) + ' 继续添加' +
+        '<input type="file" class="file-over" data-pick="image" accept="image/*" multiple aria-label="继续添加截图"></label></div>';
     if (errCount) html += '<div class="warn danger" style="margin-bottom:12px">' + ic('alert', 14) + '<span>有 ' + errCount + ' 张截图没能完成识别，请换成更清晰的图片重试，或改用粘贴文字。</span></div>';
     if (ds.length) {
       html += '<div id="drafts">' + ds.map(draftCard).join('') + '</div>' +
@@ -1433,6 +1439,20 @@
   /* ============================================================
    *  启动
    * ============================================================ */
+  /** 显示当前运行环境，方便排查「装到桌面后行为和浏览器不同」 */
+  function envLabel() {
+    var ua = navigator.userAgent || '';
+    var br = /MiuiBrowser|XiaoMi/i.test(ua) ? '小米浏览器'
+      : /EdgA|EdgiOS|Edg\//i.test(ua) ? 'Edge'
+      : /Quark/i.test(ua) ? '夸克'
+      : /UCBrowser/i.test(ua) ? 'UC'
+      : /Firefox|FxiOS/i.test(ua) ? 'Firefox'
+      : /CriOS|Chrome/i.test(ua) ? 'Chrome'
+      : /Safari/i.test(ua) ? 'Safari' : '未知浏览器';
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    return br + ' · ' + (standalone ? '桌面图标模式' : '浏览器标签页');
+  }
+
   function init() {
     view = document.getElementById('view');
     layer = document.getElementById('layer');
@@ -1465,6 +1485,15 @@
       if (files.length) handlePicked(files);
     });
     $('#import-input').addEventListener('change', onImportFile);
+    // 透明覆盖的原生 file input（相册/拍照/继续添加/从备份恢复）统一走这里
+    view.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('file-over')) return;
+      if (t.dataset.pick === 'json') { onImportFile(e); return; }
+      var files = Array.prototype.slice.call(t.files || []);
+      t.value = '';
+      if (files.length) handlePicked(files);
+    });
 
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ui.installEvent = e; });
     window.addEventListener('appinstalled', function () { ui.installEvent = null; toast('已安装到桌面'); });
