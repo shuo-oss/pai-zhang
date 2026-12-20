@@ -129,7 +129,8 @@ async def main():
         await pg.click('[data-act="tx-save"]')
         await pg.wait_for_timeout(600)
         check('手动记账后弹层关闭', await pg.evaluate("document.querySelectorAll('.sheet').length") == 0)
-        top_tx = await pg.evaluate("document.querySelector('.tx').innerText.replace(/\\n/g,' | ')")
+        # 按商户定位刚记的那一笔（示例数据里有“今天 12:25”等固定时刻，凌晨跑测试时会排在它后面）
+        top_tx = await pg.evaluate("(() => { const rows = [...document.querySelectorAll('.tx')]; const r = rows.find(e => e.innerText.includes('茶颜悦色')); return r ? r.innerText.replace(/\\n/g, ' | ') : (rows[0] ? rows[0].innerText.replace(/\\n/g, ' | ') : ''); })()")
         check('最新一笔 茶颜悦色 25.50 餐饮', '茶颜悦色' in top_tx and '25.50' in top_tx and '餐饮' in top_tx, top_tx)
         await shot('12-ledger-after-manual')
 
