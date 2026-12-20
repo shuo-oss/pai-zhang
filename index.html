@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>拍账 · 截图记账</title>
+  <meta name="description" content="拍账：上传支付截图，自动识别金额、商户与分类，半自动记账。本地运行，数据只存在你的设备上。">
+  <meta name="theme-color" content="#F2EDE3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="拍账">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app">
+    <div id="view"></div>
+    <div id="layer"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <nav id="tabbar" class="tabbar" aria-label="主导航"></nav>
+  </div>
+
+  <input type="file" id="file-input" accept="image/*" multiple hidden>
+  <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+  <input type="file" id="import-input" accept=".json,application/json" hidden>
+
+  <noscript><p style="padding:24px;text-align:center">拍账需要启用 JavaScript 才能使用。</p></noscript>
+
+  <script src="vendor/tesseract/tesseract.min.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/parser.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ocr.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
