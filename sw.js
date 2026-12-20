@@ -1,5 +1,5 @@
 /* 拍账 · Service Worker：离线缓存应用壳与识别引擎 */
-const VERSION = 'paizhang-v2';
+const VERSION = 'paizhang-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -360,7 +360,7 @@
         '<div class="card-list">' +
           '<button class="row-btn" data-act="export-csv">' + ic('download', 19) + '<span class="rb-main">导出账单 CSV</span><span class="val">Excel 可打开 ' + ic('right', 16) + '</span></button>' +
           '<button class="row-btn" data-act="export-json">' + ic('download', 19) + '<span class="rb-main">备份全部数据</span><span class="val">JSON ' + ic('right', 16) + '</span></button>' +
-          '<button class="row-btn" data-act="import-json">' + ic('upload', 19) + '<span class="rb-main">从备份恢复</span><span class="val">' + ic('right', 16) + '</span></button>' +
+          '<label class="row-btn" for="import-input">' + ic('upload', 19) + '<span class="rb-main">从备份恢复</span><span class="val">' + ic('right', 16) + '</span></label>' +
           '<button class="row-btn" data-act="seed-demo">' + ic('spark', 19) + '<span class="rb-main">载入示例数据</span><span class="val">' + ic('right', 16) + '</span></button>' +
         '</div>' +
       '</section>' +
@@ -442,14 +442,14 @@
   function scanIdleHtml() {
     var s = ui.scan;
     return '<div class="scan-idle">' +
-      '<div class="dropzone" data-act="pick-file" id="dropzone" role="button" tabindex="0" aria-label="选择支付截图">' +
+      '<label class="dropzone" for="file-input" id="dropzone" tabindex="0" aria-label="选择支付截图">' +
         '<div class="dz-art" aria-hidden="true"><div class="dz-sheet"><span class="dz-yen">¥</span><i></i><i></i><i></i></div><div class="dz-ring"></div></div>' +
         '<b>选择或拖入支付截图</b>' +
         '<span>微信 / 支付宝账单详情 · 账单列表 · 银行短信<br>支持一次多选，识别后逐笔核对</span>' +
-      '</div>' +
+      '</label>' +
       '<div class="scan-actions">' +
-        '<button class="btn primary" data-act="pick-file">' + ic('image', 18) + ' 从相册选择</button>' +
-        '<button class="btn ghost" data-act="pick-camera">' + ic('camera', 18) + ' 拍照</button>' +
+        '<label class="btn primary" for="file-input">' + ic('image', 18) + ' 从相册选择</label>' +
+        '<label class="btn ghost" for="camera-input">' + ic('camera', 18) + ' 拍照</label>' +
       '</div>' +
       '<button class="sample-link" data-act="use-sample">' + ic('spark', 16) + ' 没有现成截图？用示例截图体验 ' + ic('right', 14) + '</button>' +
       (s.pasteOpen ? '<div class="paste-box"><textarea id="paste-area" placeholder="长按粘贴账单文字，例如：&#10;美团外卖&#10;-32.50&#10;支付时间 2026年12月20日 12:25">' + esc(s.pasteText) + '</textarea>' +
@@ -555,7 +555,7 @@
     var sub = ds.length ? '金额、分类都可以直接改，确认后入账' : '换一张更清晰的截图，或改用粘贴文字';
     var html = '<div class="scan-review">' +
       '<div class="review-top"><div><div class="review-title">' + (ds.length ? '识别到 ' + ds.length + ' 笔，请核对' : '没能识别出账目') + '</div><div class="review-sub">' + sub + '</div></div>' +
-      '<button class="btn ghost sm" data-act="scan-more">' + ic('plus', 15) + ' 继续添加</button></div>';
+      '<label class="btn ghost sm" for="file-input">' + ic('plus', 15) + ' 继续添加</label></div>';
     if (errCount) html += '<div class="warn danger" style="margin-bottom:12px">' + ic('alert', 14) + '<span>有 ' + errCount + ' 张截图没能完成识别，请换成更清晰的图片重试，或改用粘贴文字。</span></div>';
     if (ds.length) {
       html += '<div id="drafts">' + ds.map(draftCard).join('') + '</div>' +

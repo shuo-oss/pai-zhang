@@ -24,9 +24,9 @@
     <nav id="tabbar" class="tabbar" aria-label="主导航"></nav>
   </div>
 
-  <input type="file" id="file-input" accept="image/*" multiple hidden>
-  <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
-  <input type="file" id="import-input" accept=".json,application/json" hidden>
+  <input type="file" id="file-input" class="file-ghost" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+  <input type="file" id="camera-input" class="file-ghost" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+  <input type="file" id="import-input" class="file-ghost" accept=".json,application/json" tabindex="-1" aria-hidden="true">
 
   <noscript><p style="padding:24px;text-align:center">拍账需要启用 JavaScript 才能使用。</p></noscript>
 
