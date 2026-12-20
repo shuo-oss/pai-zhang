@@ -1473,7 +1473,23 @@
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Service Worker 注册失败', e); });
+        var hadController = !!navigator.serviceWorker.controller;
+        var reloaded = false;
+        // 新版本 Service Worker 接管后自动刷新一次，已安装到桌面的 PWA 也能立刻用上新版
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController || reloaded) return;
+          reloaded = true;
+          if (ui.route === 'scan' && ui.scan.phase === 'working') { toast('新版本已就绪，稍后重新打开生效'); return; }
+          location.reload();
+        });
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          var check = function () { try { reg.update(); } catch (e) {} };
+          check();
+          // 从后台切回前台时检查一次更新（已安装的 PWA 经常是「恢复」而不是重新打开）
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') check();
+          });
+        }).catch(function (e) { console.warn('Service Worker 注册失败', e); });
       });
     }
   }
