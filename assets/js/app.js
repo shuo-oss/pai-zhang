@@ -376,7 +376,7 @@
             '<li>' + ic('download', 15) + '<span>建议定期「备份全部数据」，换手机也不丢</span></li>' +
           '</ul>' +
           '<button class="btn ghost block" data-act="install">' + ic('down', 16) + ' 安装到桌面，像 App 一样使用</button>' +
-          '<p class="env-line">离线包 v5 · ' + esc(envLabel()) + '</p>' +
+          '<p class="env-line">离线包 v6 · ' + esc(envLabel()) + '</p>' +
         '</div>' +
         '<button class="danger-link" data-act="clear-all">清空全部数据</button>' +
         '<p class="foot-note">拍账 · 截个图，记一笔</p>' +
