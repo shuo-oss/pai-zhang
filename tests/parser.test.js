@@ -257,6 +257,44 @@ console.log('— 其他常见版式');
   const unsigned = '京东商城 128.00\n12-20 14:08\n天猫超市 66.00\n12-19 10:00';
   const un = parser.parse(unsigned, { now: NOW });
   check('无符号金额列表 → 2 笔', un.mode === 'list' && un.drafts.length === 2 && un.drafts[0].amount === 128 && un.drafts[1].merchant === '天猫超市', un.drafts);
+
+  /* ---------- 新版微信「全部账单」详情页（2026 新布局） ---------- */
+  const wxNew = [
+    '12:41 — 82',
+    'X 全部账单',
+    '北京物美邻鲜连锁超市有限公司',
+    '-18.00',
+    '当前状态 支付成功',
+    '支付时间 2026年12月21日 12:40:50',
+    '商品 扫码支付',
+    '商户全称 北京物美邻鲜连锁超市有限公司',
+    '收单机构 财付通支付科技有限公司',
+    '支付方式 零钱',
+    '支付说明 优先支付方式工商银行储蓄卡(4930)余',
+    '额不足，已自动更换支付方式完成支付',
+    '交易单号 4200003244202612216361050453',
+    '商户单号 可在支持的商户扫码退款',
+    '261221801959145647',
+    '账单服务',
+    '对订单有疑惑 发起群收款'
+  ].join('\n');
+  const wn = parser.parse(wxNew, { now: new Date(2026, 11, 21, 21, 0).getTime() });
+  const wnd = wn.drafts[0];
+  check('新版全部账单页：-18.00 → 物美 / shopping / 微信零钱', wn.mode === 'single' && wnd.amount === 18 && wnd.type === 'expense' && wnd.merchant === '物美' && wnd.category === 'shopping' && wnd.account === '微信零钱', { mode: wn.mode, amount: wnd.amount, merchant: wnd.merchant, cat: wnd.category, acc: wnd.account });
+  check('新版全部账单页：时间与单号', fmtTime(wnd.time) === '2026-12-21 12:40' && new Date(wnd.time).getSeconds() === 50 && wnd.orderNo === '4200003244202612216361050453' && wnd.status === '支付成功', { time: fmtTime(wnd.time), sec: new Date(wnd.time).getSeconds(), orderNo: wnd.orderNo });
+  check('收单机构不会抢占付款账户', wnd.account !== '财付通支付科技有限公司' && wnd.note === '', wnd);
+
+  // 金额行 OCR 变体：负号认成「一」/ 符号顺序颠倒 / 逗号当小数点 / 字母 O 当 0 / 前导噪点
+  for (const [rawAmt, label] of [['一18.00', '一18.00'], ['¥-18.00', '¥-18.00'], ['-¥18.00', '-¥18.00'], ['-18,00', '-18,00'], ['-18。00', '-18。00'], ['-18.OO', '-18.OO'], ['| -18.00', '|-18.00']]) {
+    const d = parser.parse('账单详情\n物美\n' + rawAmt + '\n支付时间 2026年12月21日 12:00:00', { now: NOW }).drafts[0];
+    check('金额 OCR 变体 ' + label + ' → 18 支出', d.amount === 18 && d.type === 'expense', { amount: d.amount, type: d.type });
+  }
+  // 千分位小数不能误当小数逗号
+  const bigAmt = parser.parse('账单详情\n测试商户\n-1,234.56\n支付时间 2026年12月21日 12:00:00', { now: NOW }).drafts[0];
+  check('千分位金额 -1,234.56 保持 1234.56', bigAmt.amount === 1234.56, bigAmt.amount);
+  // 品牌：物美公司全称归一
+  const wm = parser.parse('账单详情\n北京物美邻鲜连锁超市有限公司\n-18.00\n支付时间 2026年12月21日 12:00:00', { now: NOW }).drafts[0];
+  check('物美公司全称 → 物美 shopping', wm.merchant === '物美' && wm.category === 'shopping', { merchant: wm.merchant, cat: wm.category });
 }
 
 console.log(`\n结果：${pass} 通过 / ${fail} 失败`);

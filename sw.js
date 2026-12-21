@@ -4,7 +4,7 @@
  *  - OCR 引擎、模型、图标、示例图：缓存优先（体积大且不常变）
  *  - 安装预缓存使用 cache:'reload'，绕过 HTTP 缓存，避免 GitHub Pages 10 分钟缓存拿到旧文件
  */
-const VERSION = 'paizhang-v5';
+const VERSION = 'paizhang-v6';
 const ASSETS = [
   './',
   './index.html',
